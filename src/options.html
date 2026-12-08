@@ -1,0 +1,40 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>passaportino: meus dados</title>
+<style>
+:root{color-scheme:light dark;--line:light-dark(#cbd5ce,#3b4a42);--soft:light-dark(#55645b,#a9b8ae);--accent:light-dark(#176b43,#62c792)}
+body{font:16px/1.5 system-ui,sans-serif;max-width:680px;margin:40px auto;padding:0 20px 100px;background:light-dark(#fff,#121a16);color:light-dark(#17211c,#edf2ee)}
+h1{font-size:26px;margin:0}h2{font-size:19px;margin:36px 0 6px}p{margin:4px 0 12px;color:var(--soft)}
+label{display:block;margin:12px 0}label.c{display:flex;gap:8px;align-items:center}
+input:not([type=checkbox]),select,textarea{display:block;width:100%;box-sizing:border-box;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:transparent;color:inherit}
+option{background:light-dark(#fff,#121a16)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}.item{border-top:1px solid var(--line);padding:8px 0}
+button{font:inherit;padding:8px 16px;border-radius:6px;border:1px solid var(--line);background:transparent;color:inherit;cursor:pointer}
+button.p{background:var(--accent);border-color:var(--accent);color:light-dark(#fff,#0d1511);font-weight:600}
+footer{position:fixed;inset:auto 0 0;background:light-dark(#fff,#121a16);border-top:1px solid var(--line);padding:12px 20px}
+footer div{max-width:680px;margin:auto;display:flex;gap:14px;align-items:center}textarea{font:12px/1.4 ui-monospace,monospace;height:220px}
+</style>
+<h1>Meus dados</h1><p>Ficam só neste navegador, sem criptografia própria. Evite usar em computador compartilhado. A extensão não guarda sua senha.</p>
+<form id="f">
+<h2>Respostas</h2>
+<label>Endereço completo, como está no AIRE<input name="address" autocomplete="off"></label>
+<div class="row">
+<label>Altura em cm<input name="height" inputmode="numeric" pattern="[0-9]{2,3}" placeholder="175"></label>
+<label>Cor dos olhos, em italiano<input name="eyes" placeholder="castani"></label>
+<label>Estado civil<select name="marital"><option value="">Escolha<option value="solteiro">Solteiro (celibe)<option value="solteira">Solteira (nubile)<option value="casado">Casado(a)<option value="divorciado">Divorciado(a)<option value="viuvo">Viúvo(a)<option value="uniao">União civil</select></label>
+<label>Filhos menores de idade<input name="children" type="number" min="0" max="20"></label>
+<label>Tem passaporte italiano vencido?<select name="expiredPassport"><option value="">Escolha<option value="nao">Não<option value="sim">Sim</select></label>
+<label>Telefone<input name="phone" inputmode="tel"></label></div>
+<h2>Documentos</h2><p>Prefira PDFs de até 1 MB. O documento vai para o anexo cujo texto tiver uma das palavras-chave.</p><div id="docs"></div>
+<h2>Respostas extras</h2><p>Para perguntas que a extensão não conhece. Têm prioridade sobre as respostas acima.</p><div id="custom"></div><button type="button" id="add">Adicionar resposta</button>
+<h2>Abertura</h2><p>Horário de Brasília. Primeiro passaporte em São Paulo: segunda, 16h.</p>
+<div class="row"><label>Dia<select name="weekday"><option value="1">Segunda<option value="2">Terça<option value="3">Quarta<option value="4">Quinta<option value="5">Sexta<option value="6">Sábado<option value="0">Domingo</select></label>
+<label>Hora<input name="time" type="time" required></label></div>
+<label>Nome do serviço na lista (só se ela não achar sozinha)<input name="service"></label>
+<label class="c"><input type="checkbox" name="notify">Avisar 15 e 3 minutos antes</label>
+<label class="c"><input type="checkbox" name="autofill">Preencher assim que o formulário abrir</label>
+<h2>Gravador</h2><p>Guarda perguntas, opções e IDs das telas, nunca o que você digitou. Nada é enviado. Antes de compartilhar, leia o texto abaixo: o próprio site pode ter escrito algo pessoal na página.</p>
+<label class="c"><input type="checkbox" name="record">Gravar a estrutura das telas de agendamento</label>
+<label>Ocultar também estas palavras, separadas por vírgula (seu nome, por exemplo)<input name="private"></label>
+<textarea id="rec" readonly aria-label="Gravação"></textarea><p><button type="button" id="export">Baixar gravação</button> <button type="button" id="clearrec">Apagar gravação</button></p>
+<h2>Apagar tudo</h2><button type="button" id="wipe">Apagar dados, documentos e gravação</button>
+<footer><div><button class="p">Salvar</button><span id="st" role="status"></span></div></footer></form>
+<script src="options.js"></script></html>
