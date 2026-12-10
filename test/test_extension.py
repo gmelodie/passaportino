@@ -27,10 +27,31 @@ def form(otp): return HEAD + f"""<form id=bookingForm action=/Services/Booking/2
 <div><label>Prova di residenza *</label><input type=file id=File_1></div>
 <div><label>Note</label><textarea id=BookingNotes></textarea></div>{OTP if otp else ''}
 <label><input type=checkbox id=PrivacyCheck> Ho letto l'informativa</label><button type=button id=btnAvanti>Avanti</button></form>"""
-CAL = HEAD + """<div id=datetimepicker><table><tr><td class=day>1<td class='day availableDay' id=d2>2<td class='day availableDay'>3</table></div><div id=s></div>
-<script>d2.onclick=()=>{s.innerHTML="<div class='fascia act' id=f1>09:00 (2)</div><button id=p>Prenota</button>";
-p.onclick=()=>document.body.insertAdjacentHTML('beforeend',"<div class=jconfirm>Inserire codice<input id=idOtp><button>OK</button></div>")}</script>"""
-PAGES = {"/Services": SERVICES, "/Services/Booking/22": form(True), "/Services/Booking/23": form(False), "/BookingCalendar": CAL,
+SP = HEAD + """<script src=/bundles/jquery></script><form id=bookingForm action=/Services/Booking/24 method=post>
+<div><label for=typeofbookingddl>Tipo de reserva</label><select id=typeofbookingddl></select></div><div id=infoapplicant style=display:none>
+<div><label>Estado civil *</label><select id=ddls_0><option value=''>Selecione</select></div>
+<div><label>Número de filhos menores de idade *</label><input id=D_1></div>
+<div><label>Cor dos olhos</label><select id=ddls_4><option value=''>Selecione</select></div>
+<div><label>Altura em cm</label><input id=D_5></div><div><label>Endereço de residência completo *</label><input id=D_6></div>
+<div><label>Outra/a nacionalidade/s</label><input id=D_7></div>
+<div><label>Documento de identidade e comprovante de residência *</label><input type=file id=File_0></div></div>
+<div><label>OTP</label><input id=otp-input name=OtpInput><button type=button id=otp-send>Envie um novo código</button></div>
+<label><input type=checkbox id=PrivacyCheck> Eu li e aceito</label><button type=button id=btnAvanti>Avançar</button></form>
+<script>const T="<option value=''>Selecione<option value=1>Agendamento único<option value=2>Agendamento múltiplo";
+typeofbookingddl.onchange=()=>{infoapplicant.style.display=typeofbookingddl.value?'':'none'};
+setTimeout(()=>{typeofbookingddl.innerHTML=T},1000);setTimeout(()=>{typeofbookingddl.innerHTML=T;typeofbookingddl.value='';infoapplicant.style.display='none'},2500);
+setTimeout(()=>{ddls_0.innerHTML="<option value=''>Selecione<option value=13>Casado/a<option value=16>Solteiro/Solteira<option value=17>Separado/a"},3000)</script>"""
+CAL = HEAD + """<div id=datetimepicker><table><tr><th class=dtpicker-next id=nx><span title="Next Month">&gt;</span></th></tr><tbody id=mb><tr><td class=day>1<td class=day>2</tbody></table></div>
+<div id=s></div><button id=btnPrenotaNoOtp>Reservar</button>
+<script>let tries=0;const F=(id,t,n,c='')=>`<div class='fascia ${c}' id=${id}><div><div class=dot></div><span>${t}</span><br><span>(${n})</span></div></div>`;
+document.addEventListener('click',e=>{const t=e.target,f=t.closest('.fascia');
+if(t.closest('#nx'))mb.innerHTML="<tr><td class=day>1<td class='day availableDay' id=d2>2<td class='day availableDay'>3</tr>";
+if(t.id==='d2')s.innerHTML=F('f1','09:00 - 09:30',3)+F('f2','09:30 - 10:00',5)+F('f3','10:00 - 10:30',0,'notAvailableFascia')+F('f4','10:30 - 11:00',2);
+if(f){document.querySelectorAll('.fascia').forEach(x=>x.classList.remove('act'));f.classList.add('act')}
+if(t.id==='btnPrenotaNoOtp')document.body.insertAdjacentHTML('beforeend',tries++?"<div class=jconfirm>Inserire codice<input id=idOtp><button>OK</button></div>":"<div class=jconfirm>Erro! Horário indisponível</div>")})</script>"""
+FULL = SERVICES + "<div class=jconfirm>All appointments for this service are currently booked.</div>"
+PAGES = {"/Services": SERVICES, "/Services/Full": FULL, "/Services/Booking/22": form(True), "/Services/Booking/23": form(False),
+         "/Services/Booking/24": SP, "/BookingCalendar": CAL,
          "/UserArea": HEAD + "Mario Rossi", "/Services/Blocked": "<body>Access temporarily restricted"}
 
 def node(code):
@@ -47,7 +68,13 @@ a.deepEqual(m(s('Tem filhos menores?',yn),{children:'2'}),{index:1});
 a.deepEqual(m(s('Estado civil',['','Solteiro(a)','Casado(a)']),{marital:'solteira'}),{index:1});
 a(m(s('Você não tem filhos?',yn),{children:'0'}).skip); a(m({label:'Indirizzo e telefono',kind:'text'},{address:'x',phone:'1'}).skip);
 a(m({label:'Indirizzo e-mail',kind:'text'},{address:'x'}).skip); a(m({label:'Indirizzo',kind:'text',maxLength:2},{address:'xyz'}).skip);
-a.deepEqual(m({label:'Nome da mãe *',kind:'text'},{custom:[{q:'nome da mae',a:'Ana'}]}),{value:'Ana'});""")
+a.deepEqual(m({label:'Nome da mãe *',kind:'text'},{custom:[{q:'nome da mae',a:'Ana'}]}),{value:'Ana'});
+a.deepEqual(m(s('Tipo de reserva',['','Agendamento único','Agendamento múltiplo']),{}),{index:1});
+a.deepEqual(m(s('Cor dos olhos',['','Azul','Castanho']),{eyes:'castanhos'}),{index:2});
+a.deepEqual(m(s('Estado civil *',['','Casado/a','Solteiro/Solteira','Separado/a']),{marital:'solteiro'}),{index:2});
+a.equal(PPMatch.keyFor('Cor dos olhos'),'eyes'); a.equal(PPMatch.keyFor('Squadra del cuore'),null);
+const docs={docs:[{data:'x',keywords:'identidade'},{data:'y',keywords:'residencia'},{data:'z',all:true}]},up=(label,uploads)=>m({label,kind:'file',uploads},docs).doc.data;
+a.equal(up('Documento de identidade e comprovante de residência *',1),'z'); a.equal(up('Documento de identidade',2),'x');""")
 print("ok  horário e respostas")
 
 with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
@@ -56,6 +83,8 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
     hits = []
     def serve(route):
         path = route.request.url[len(B):].split("?")[0]; hits.append(path)
+        if path == "/bundles/jquery":
+            return route.fulfill(status=200 if hits.count(path) > 1 else 503, body="window.jQuery=function(){}", content_type="text/javascript")
         route.fulfill(status=200 if path in PAGES else 404, body=PAGES.get(path, ""), content_type="text/html",
             headers={"date": email.utils.formatdate(time.time() + 60, usegmt=True)} if path == "/robots.txt" else None)
     ctx.route(B + "/**", serve)
@@ -65,11 +94,11 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
 
     o = ctx.new_page(); errs = []; o.on("pageerror", lambda e: errs.append(str(e)))
     o.goto(ext + "/src/options.html"); o.wait_for_selector("#docs input[type=file]")
-    for k, v in {"address": "Rua Exemplo 10, São Paulo", "height": "175", "children": "0", "private": "Rossi"}.items(): o.fill(f"[name={k}]", v)
-    o.select_option("[name=marital]", "solteiro"); o.select_option("[name=expiredPassport]", "nao")
+    for k, v in {"address": "Rua Exemplo 10, São Paulo", "height": "175", "children": "0", "nationality": "Brasileira", "private": "Rossi"}.items(): o.fill(f"[name={k}]", v)
+    o.select_option("[name=marital]", "solteiro"); o.select_option("[name=expiredPassport]", "nao"); o.select_option("[name=eyes]", "castanhos")
     pdf = {"name": "rg.pdf", "mimeType": "application/pdf", "buffer": b"%PDF-teste"}
-    for i in (0, 1):
-        o.locator("#docs input[type=file]").nth(i).set_input_files(pdf | {"name": ["rg.pdf", "conta.pdf"][i]})
+    for i in (0, 1, 2):
+        o.locator("#docs input[type=file]").nth(i).set_input_files(pdf | {"name": ["rg.pdf", "conta.pdf", "tudo.pdf"][i]})
         expect(o.locator("#docs button")).to_have_count(i + 1)
     o.click("#f button.p"); expect(o.locator("#st")).to_contain_text("Salvo")
     o.screenshot(path="/tmp/options.png", full_page=True)
@@ -82,6 +111,8 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
     assert outline('a[href$="22"]') and not outline('a[href$="11"]'); p.screenshot(path="/tmp/services.png")
     assert 58e3 < get("clock")["offset"] < 62e3, get("clock")  # servidor simulado 60 s adiantado
     print("ok  acerta o relógio e destaca só o primeiro passaporte")
+    p.goto(B + "/Services/Full"); p.wait_for_timeout(700); assert get("booked")["n"] == 1, get("booked")
+    print("ok  conta o lotado")
 
     for n, has_otp in ((22, True), (23, False)):
         p.goto(f"{B}/Services/Booking/{n}"); p.wait_for_timeout(900)
@@ -96,17 +127,30 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
     assert p.input_value("#h") == ""
     print("ok  preenche, não mexe em privacidade/OTP, não clica e não sobrescreve o usuário")
 
-    p.goto(B + "/BookingCalendar"); p.wait_for_timeout(500); assert outline("#d2") and p.evaluate("ev.length") == 0
-    p.click("#d2"); p.wait_for_timeout(400); assert outline("#f1") and not outline("#d2")
-    p.click("#p"); p.wait_for_timeout(400); assert p.evaluate("document.activeElement.id") == "idOtp"
-    assert all(t for _, t in p.evaluate("ev")); print("ok  calendário, horário e OTP em popup")
+    p.goto(f"{B}/Services/Booking/24"); p.wait_for_timeout(8500)
+    v = p.evaluate("""()=>({t:typeofbookingddl.value,civ:ddls_0.value,eyes:ddls_4.value,kids:D_1.value,h:D_5.value,addr:D_6.value,nat:D_7.value,
+      f0:File_0.files[0]?.name,shown:infoapplicant.style.display,jq:!!window.jQuery,ev})""")
+    assert v == {"t": "1", "civ": "16", "eyes": "23", "kids": "0", "h": "175", "addr": "Rua Exemplo 10, São Paulo", "nat": "Brasileira",
+                 "f0": "tudo.pdf", "shown": "", "jq": True, "ev": []}, v
+    assert hits.count("/bundles/jquery") == 2, hits
+    print("ok  listas atrasadas, lista zerada, um anexo só e jQuery consertado")
+
+    p.goto(B + "/BookingCalendar"); p.wait_for_timeout(500); assert outline("#nx") and p.evaluate("ev.length") == 0
+    p.click("#nx"); p.wait_for_timeout(400); assert outline("#d2")
+    p.click("#d2"); p.wait_for_timeout(400); assert outline("#f2") and not outline("#f1") and not outline("#d2")
+    p.click("#f2"); p.wait_for_timeout(400); assert outline("#btnPrenotaNoOtp")
+    quiet = "()=>new Promise(r=>{let n=0;const o=new MutationObserver(m=>n+=m.length);o.observe(document.body,{attributes:true,subtree:true});setTimeout(()=>{o.disconnect();r(n)},1000)})"
+    assert p.evaluate(quiet) == 0, "o painel reescreve o estilo sem parar"
+    p.click("#btnPrenotaNoOtp"); p.wait_for_timeout(400); assert outline("#f4") and not outline("#btnPrenotaNoOtp")
+    p.click("#f4"); p.click("#btnPrenotaNoOtp"); p.wait_for_timeout(400); assert p.evaluate("document.activeElement.id") == "idOtp"
+    assert all(t for _, t in p.evaluate("ev")); print("ok  calendário: próximo mês, horário com mais vagas, outro após Erro, OTP em popup")
 
     before = len(hits); p.goto(B + "/UserArea"); p.goto(B + "/Services/Blocked"); p.goto(B + "/Services"); p.wait_for_timeout(3000)
     assert hits[before:].count("/robots.txt") == 0 and [h for h in hits[before:] if h != "/robots.txt"] == ["/UserArea", "/Services/Blocked", "/Services"], hits
     print("ok  sem recarga nem consulta automática")
 
     rec = json.dumps(get("recording"), ensure_ascii=False)
-    for s in ("SEGREDO", "Rua Exemplo", "mario@", "Rossi", "175", "rg.pdf"): assert s not in rec, s
+    for s in ("SEGREDO", "Rua Exemplo", "mario@", "Rossi", "175", "rg.pdf", "tudo.pdf"): assert s not in rec, s
     for s in ("ddls_4", "Stato civile", "Celibe", "btnAvanti", "idOtp", "availableDay", "/Services/Booking/22"): assert s in rec, s
     print("ok  gravação tem a estrutura e nenhum dado pessoal do teste")
     o.bring_to_front(); o.click("#wipe"); o.click("#wipe"); expect(o.locator("#st")).to_have_text("Tudo apagado."); assert get("profile") is None

@@ -2,9 +2,9 @@
   "manifest_version": 3,
   "name": "passaportino (assistente não oficial para o Prenot@mi)",
   "short_name": "passaportino",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Contagem regressiva e preenchimento para agendar seu passaporte italiano. Grátis, local, e quem clica é você.",
-  "minimum_chrome_version": "110",
+  "minimum_chrome_version": "111",
   "permissions": ["storage", "alarms", "notifications"],
   "background": { "service_worker": "src/background.js" },
   "action": { "default_title": "passaportino: meus dados" },
@@ -13,6 +13,11 @@
   "content_scripts": [{
     "matches": ["https://prenotami.esteri.it/*"],
     "js": ["src/schedule.js", "src/match.js", "src/dom.js", "src/recorder.js", "src/content.js"],
+    "run_at": "document_end"
+  }, {
+    "matches": ["https://prenotami.esteri.it/*"],
+    "js": ["src/page.js"],
+    "world": "MAIN",
     "run_at": "document_end"
   }]
 }

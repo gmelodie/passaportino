@@ -3,6 +3,8 @@
   "use strict";
   const TZ = -3 * 3600e3, DAY = 86400e3;
   const DEFAULT = { weekday: 1, time: "16:00" }; // segunda = primeiro passaporte
+  // Às 16:00:00 e 16:00:01 o site ainda responde "lotado"; às 16:00:04 já abriu (30/11).
+  const LAG = 3000;
 
   // Continua apontando para a abertura atual por `graceMin` minutos depois dela.
   function nextOpening(nowMs, cfg, graceMin = 0) {
@@ -20,5 +22,5 @@
     const d = Math.floor(s / 86400);
     return (d ? d + "d " : "") + [Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60].map(p).join(":");
   }
-  root.PPSchedule = { DEFAULT, nextOpening, fmt };
+  root.PPSchedule = { DEFAULT, LAG, nextOpening, fmt };
 })(globalThis);

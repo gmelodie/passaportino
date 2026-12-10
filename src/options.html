@@ -18,17 +18,19 @@ footer div{max-width:680px;margin:auto;display:flex;gap:14px;align-items:center}
 <label>Endereço completo, como está no AIRE<input name="address" autocomplete="off"></label>
 <div class="row">
 <label>Altura em cm<input name="height" inputmode="numeric" pattern="[0-9]{2,3}" placeholder="175"></label>
-<label>Cor dos olhos, em italiano<input name="eyes" placeholder="castani"></label>
-<label>Estado civil<select name="marital"><option value="">Escolha<option value="solteiro">Solteiro (celibe)<option value="solteira">Solteira (nubile)<option value="casado">Casado(a)<option value="divorciado">Divorciado(a)<option value="viuvo">Viúvo(a)<option value="uniao">União civil</select></label>
+<label>Cor dos olhos<select name="eyes"><option value="">Escolha<option value="castanhos">Castanhos<option value="azuis">Azuis<option value="verdes">Verdes<option value="pretos">Pretos<option value="cinza">Cinza</select></label>
+<label>Estado civil<select name="marital"><option value="">Escolha<option value="solteiro">Solteiro (celibe)<option value="solteira">Solteira (nubile)<option value="casado">Casado(a)<option value="divorciado">Divorciado(a)<option value="viuvo">Viúvo(a)<option value="separado">Separado(a)<option value="uniao">União civil</select></label>
 <label>Filhos menores de idade<input name="children" type="number" min="0" max="20"></label>
 <label>Tem passaporte italiano vencido?<select name="expiredPassport"><option value="">Escolha<option value="nao">Não<option value="sim">Sim</select></label>
+<label>Outra nacionalidade<input name="nationality" placeholder="Brasileira"></label>
 <label>Telefone<input name="phone" inputmode="tel"></label></div>
-<h2>Documentos</h2><p>Prefira PDFs de até 1 MB. O documento vai para o anexo cujo texto tiver uma das palavras-chave.</p><div id="docs"></div>
+<h2>Documentos</h2><p>PDFs de até 1 MB. O documento vai para o anexo cujo texto tiver uma das palavras-chave. O formulário de São Paulo tem um anexo só: nele vai o PDF com tudo.</p><div id="docs"></div>
 <h2>Respostas extras</h2><p>Para perguntas que a extensão não conhece. Têm prioridade sobre as respostas acima.</p><div id="custom"></div><button type="button" id="add">Adicionar resposta</button>
 <h2>Abertura</h2><p>Horário de Brasília. Primeiro passaporte em São Paulo: segunda, 16h.</p>
 <div class="row"><label>Dia<select name="weekday"><option value="1">Segunda<option value="2">Terça<option value="3">Quarta<option value="4">Quinta<option value="5">Sexta<option value="6">Sábado<option value="0">Domingo</select></label>
 <label>Hora<input name="time" type="time" required></label></div>
-<label>Nome do serviço na lista (só se ela não achar sozinha)<input name="service"></label>
+<div class="row"><label>Nome do serviço na lista (só se ela não achar sozinha)<input name="service"></label>
+<label>Número do serviço (São Paulo: 5402)<input name="serviceId" inputmode="numeric" pattern="[0-9]+" required></label></div>
 <label class="c"><input type="checkbox" name="notify">Avisar 15 e 3 minutos antes</label>
 <label class="c"><input type="checkbox" name="autofill">Preencher assim que o formulário abrir</label>
 <h2>Gravador</h2><p>Guarda perguntas, opções e IDs das telas, nunca o que você digitou. Nada é enviado. Antes de compartilhar, leia o texto abaixo: o próprio site pode ter escrito algo pessoal na página.</p>

@@ -15,7 +15,8 @@ chrome.alarms.onAlarm.addListener(async (a) => {
   if (Date.now() - a.scheduledTime < 2 * 60e3) chrome.notifications.create(a.name, {
     type: "basic", iconUrl: chrome.runtime.getURL("icons/128.png"), requireInteraction: true,
     title: `Prenot@mi abre em ${min} min`,
-    message: min > 5 ? "Entre na sua conta e deixe o e-mail do código aberto." : "Vá para a aba Prenota e espere a contagem."
+    message: min > 5 ? "Faça login agora: o login cai em poucas horas. No e-mail, deixe aberta a busca \"OTP Code\"."
+      : "Deixe uma aba só no Prenot@mi, na lista Prenota, e espere a contagem."
   });
   plan();
 });
